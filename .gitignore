@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Regole aggiuntive progetto SEUS + Docker ---
+secrets.php
+*.pem
+*.key
+*.crt
+*.csr
+node_modules/
