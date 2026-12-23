@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adriano | AI Automation & Backend Developer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 3rem; }
+    h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--accent); font-weight: 600; font-size: 1.1rem; margin-bottom: 1rem; }
+    .bio { color: var(--muted); max-width: 650px; margin: 0 auto 1.5rem; }
+    .links a {
+      display: inline-block; margin: 0 0.5rem; padding: 0.5rem 1rem;
+      border: 1px solid var(--border); border-radius: 6px; color: var(--text);
+      text-decoration: none; font-size: 0.9rem; transition: 0.2s;
+    }
+    .links a:hover { border-color: var(--accent); color: var(--accent); }
+    h2 { font-size: 1.5rem; margin: 2.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card h3 { color: var(--accent); margin-bottom: 0.5rem; font-size: 1.15rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1rem; }
+    .tags span {
+      display: inline-block; background: rgba(56, 189, 248, 0.1); color: var(--accent);
+      padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.78rem; margin: 0 0.3rem 0.3rem 0;
+    }
+    /* Chat AI Box */
+    .chat-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-top: 1rem; }
+    .chat-messages {
+      height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
+      padding: 1rem; background: #0b1120; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .msg { padding: 0.6rem 0.9rem; border-radius: 8px; max-width: 80%; font-size: 0.92rem; }
+    .msg.user { background: var(--accent-hover); color: #fff; align-self: flex-end; }
+    .msg.bot { background: var(--card); border: 1px solid var(--border); align-self: flex-start; }
+    .chat-form { display: flex; gap: 0.5rem; }
+    .chat-form input {
+      flex: 1; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border);
+      background: #0b1120; color: var(--text); font-size: 0.95rem;
+    }
+    .chat-form button {
+      padding: 0.75rem 1.2rem; border: none; border-radius: 6px; background: var(--accent);
+      color: #0f172a; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .chat-form button:hover { background: var(--accent-hover); color: #fff; }
+    .chat-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+    footer { text-align: center; margin-top: 4rem; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Adriano</h1>
+      <div class="subtitle">AI Automation &amp; Backend Developer</div>
+      <p class="bio">
+        Progetto agenti AI, pipeline di automazione con n8n e architetture backend containerizzate in Python e Docker.
+        Prova dal vivo il mio assistente AI qui sotto, collegato in tempo reale alla mia infrastruttura cloud.
+      </p>
+      <div class="links">
+        <a href="https://github.com" target="_blank">GitHub</a>
+        <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+        <a href="#demo-ai">Prova l'Agente AI ↓</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Progetti &amp; Architettura</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <h3>Hybrid Cloud AI Infrastructure</h3>
+            <p>Architettura Zero-Trust con frontend pubblico, proxy PHP per protezione segreti, tunnel cifrato ngrok e microservizi orchestrati su Google Cloud VM senza porte esposte.</p>
+          </div>
+          <div class="tags">
+            <span>Docker Compose</span><span>Nginx</span><span>ngrok</span><span>PHP Proxy</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>n8n AI Agents &amp; Workflows</h3>
+            <p>Flussi automatizzati con autenticazione Header Auth, integrazione LLM, elaborazione dati via Webhook e automazioni di manutenzione programmata.</p>
+          </div>
+          <div class="tags">
+            <span>n8n</span><span>LLM APIs</span><span>Webhooks</span><span>JSON</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>Dynamic Python Blog</h3>
+            <p>Applicazione web dinamica sviluppata in Python Flask con ORM SQLAlchemy, autenticazione utenti e deployment containerizzato dietro reverse proxy Nginx.</p>
+          </div>
+          <div class="tags">
+            <span>Python</span><span>Flask</span><span>SQLAlchemy</span><span>Gunicorn</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo-ai">
+      <h2>Live Demo: Chiedi al mio Assistente AI (n8n)</h2>
+      <div class="chat-box">
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">Ciao! Sono l'agente AI di Adriano. Chiedimi pure informazioni sulle sue competenze, sullo stack tecnico di questo sito o sui suoi progetti n8n!</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" id="userInput" placeholder="Es: Come funziona l'architettura di questo sito?" required autocomplete="off">
+          <button type="submit" id="sendBtn">Invia</button>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      Sviluppato da Adriano • Architettura Hybrid Cloud (SEUS + Google Cloud + Docker + n8n)
+    </footer>
+  </div>
+
+  <script>
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function appendMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      appendMessage(text, 'user');
+      userInput.value = '';
+      sendBtn.disabled = true;
+
+      try {
+        // Sostituisci * con . nella riga seguente prima di caricare il file
+        const res = await fetch('/api*php?path=webhook/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messaggio: text })
+        });
+
+        const data = await res.json();
+        // Legge il campo "risposta" o "output" restituito da n8n
+        const reply = data.risposta || data.output || data.messaggio || JSON.stringify(data);
+        appendMessage(reply, 'bot');
+      } catch (err) {
+        appendMessage('Errore di connessione con il server AI. Riprova tra poco.', 'bot');
+      } finally {
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
