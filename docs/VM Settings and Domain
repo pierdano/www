@@ -1,0 +1,197 @@
+# AI Portfolio Infrastructure Documentation
+**Architecture:** `User -> SEUS Hosting (adriano*is-a*si + PHP Proxy) -> ngrok Tunnel -> Google Cloud VM (Docker: n8n)`
+
+---
+
+## 1. Google Cloud VM Setup (Debian Free Tier)
+
+### 1.1 VM Specifications & Networking
+* **Instance Type:** `e2-micro` (2 shared vCPUs, 1 GB RAM, 30 GB standard persistent disk) in a US region (`us-central1`).
+* **Outbound Connectivity (Critical):**
+  1. Go to **Compute Engine -> VM Instances -> Edit**.
+  2. Expand **Network interfaces (`default`)**.
+  3. Set **External IPv4 address** to **Ephemeral** and save. *(Without an external IP, the VM cannot reach the internet or open the ngrok tunnel)*.
+  4. Keep HTTP/HTTPS firewall ports unchecked to keep the VM completely isolated from inbound public traffic.
+
+### 1.2 Creating Swap Memory (2 GB)
+Required to prevent Out-Of-Memory (OOM) crashes when running n8n on 1 GB of physical RAM.
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h
+```
+
+### 1.3 Installing Docker & Docker Compose
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose
+sudo usermod -aG docker \$USER
+newgrp docker
+docker-compose version
+```
+
+---
+
+## 2. ngrok Configuration (Free Static Tunnel)
+
+### 2.1 Credentials & Static Domain
+1. Log in to the ngrok dashboard -> **Cloud Edge -> Domains** -> claim your free static domain:
+   `majority-coauthor-outskirts*ngrok-free*dev`
+2. Go to **Your Authtoken** and copy your personal token.
+
+---
+
+## 3. Docker Compose Orchestration (n8n + ngrok)
+
+### 3.1 Creating the Directory & `docker-compose.yml`
+```bash
+mkdir -p ~/n8n-ngrok && cd ~/n8n-ngrok
+nano docker-compose.yml
+```
+
+### 3.2 `docker-compose.yml` Configuration
+*(Replace `*` with `.` and insert your actual ngrok Authtoken).*
+```yaml
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: always
+    environment:
+      - N8N_HOST=majority-coauthor-outskirts*ngrok-free*dev
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://majority-coauthor-outskirts*ngrok-free*dev/
+      - GENERIC_TIMEZONE=Europe/Rome
+      - NODE_OPTIONS=--max-old-space-size=512
+    deploy:
+      resources:
+        limits:
+          memory: 700M
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: always
+    command:
+      - "http"
+      - "--url=majority-coauthor-outskirts*ngrok-free*dev"
+      - "n8n:5678"
+    environment:
+      - NGROK_AUTHTOKEN=YOUR_NGROK_AUTHTOKEN
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    depends_on:
+      - n8n
+
+volumes:
+  n8n_data:
+```
+
+### 3.3 Docker Management Commands
+* **Start in background:** `docker-compose up -d`
+* **Check container status:** `docker-compose ps`
+* **View logs:** `docker-compose logs --tail=20`
+* **Restart a single service:** `docker-compose restart n8n`
+
+---
+
+## 4. SEUS Hosting Configuration (`adriano*is-a*si`)
+
+### 4.1 SSL Certificate Setup (HTTPS)
+1. **Request:** On SEUS -> **Domains -> `adriano*is-a*si` -> SSL certificates** -> select *Let's Encrypt Preferred* and *Wildcard* -> **Submit request** -> download the generated files.
+2. **Manual Installation:** Open **Hosting -> Control Panel -> Security -> SSL/TLS -> Configure** next to `adriano*is-a*si`:
+   * Paste `private*key` into the **Private Key** box -> **Upload Key**.
+   * Paste `certificate*crt` (followed by `ca_bundle*crt` right underneath in the same box) into **Certificate** -> **Upload Certificate**.
+3. **Maintenance:** Repeat every **90 days** (tracked via an automated 85-day n8n Gmail reminder).
+
+### 4.2 File Structure in File Manager
+Open **Control Panel -> Online File Manager -> `/adriano*is-a*si/htdocs/`** and upload the 3 security and routing files *(replacing `*` with `.`)*.
+
+#### File 1: `.htaccess` *(Forces HTTPS and blocks direct web access to secrets)*
+```apache
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)\$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+<Files "secrets*php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+```
+
+#### File 2: `secrets*php` *(Server-side sensitive variables)*
+```php
+<?php
+define('NGROK_BASE_URL', 'https://majority-coauthor-outskirts*ngrok-free*dev');
+define('N8N_SECRET_HEADER', 'YOUR_SECRET_PASSWORD');
+```
+
+#### File 3: `api*php` *(Universal proxy router to n8n with header injection)*
+```php
+<?php
+header('Content-Type: application/json');
+require_once 'secrets*php';
+
+\$path = isset(\(_GET['path']) ? ltrim(\)_GET['path'], '/') : 'webhook/chat';
+\(path = preg_replace('/[^a-zA-Z0-9_\/-]/', '',\)path);
+\(targetUrl = rtrim(NGROK_BASE_URL, '/') . '/' .\)path;
+
+\$method = \(_SERVER['REQUEST_METHOD'];\)input = file_get_contents('php://input');
+
+\(ch = curl_init(\)targetUrl);
+curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt(\(ch, CURLOPT_CUSTOMREQUEST,\)method);
+
+if (\(method !== 'GET' && !empty(\)input)) {
+    curl_setopt(\(ch, CURLOPT_POSTFIELDS,\)input);
+}
+
+curl_setopt(\$ch, CURLOPT_HTTPHEADER, [
+    'Content-Type: application/json',
+    'X-Auth-Token: ' . N8N_SECRET_HEADER,
+    'ngrok-skip-browser-warning: true'
+]);
+
+\(response = curl_exec(\)ch);
+\(httpCode = curl_getinfo(\)ch, CURLINFO_HTTP_CODE);
+curl_close(\$ch);
+
+http_response_code(\$httpCode ?: 200);
+echo \$response;
+```
+
+---
+
+## 5. n8n Configuration & Frontend Integration
+
+### 5.1 n8n Workflow Setup
+1. Open the web editor at `https://majority-coauthor-outskirts*ngrok-free*dev`.
+2. Add a **Webhook** node with:
+   * **HTTP Method:** `POST`
+   * **Path:** endpoint name (e.g., `chat`, `cv-bot`, etc.)
+   * **Authentication:** `Header Auth` -> Credential with **Name:** `X-Auth-Token` and **Value:** matching `N8N_SECRET_HEADER`.
+   * **Respond:** `Using 'Respond to Webhook' Node` (connected to a *Respond to Webhook* node returning JSON).
+3. **Publish:** Save the workflow and toggle **Active (green)** in the top-right corner to enable the production URL.
+
+### 5.2 Frontend Call (`index*html` / JavaScript)
+To query any n8n workflow from the website without exposing credentials:
+```javascript
+const res = await fetch('/api*php?path=webhook/chat', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ message: 'User input' })
+});
+const data = await res.json();
+```
+
+---
+
+## 6. Maintenance Automation (Gmail SSL Reminder)
+* **Trigger:** `Schedule Trigger` set to run every **85 days** at `09:00`.
+* **Action:** `Gmail` (or SMTP `Send Email`) node sending an HTML email with the SEUS Hosting SSL renewal checklist.
