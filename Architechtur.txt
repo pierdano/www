@@ -1,0 +1,40 @@
+adriano-ai-portfolio/
+├── README.md                      # Panoramica progetto, diagramma architettura e stack tech
+├── .gitignore                     # Esclude secrets.php, .env, *.db, node_modules, __pycache__
+│
+├── frontend-seus/                 # Tutto ciò che va caricato in /adriano.is-a.si/htdocs/
+│   ├── index.html                 # Pagina principale del portfolio + demo interattive AI
+│   ├── blog.html                  # Eventuale vista frontend o link al blog Flask
+│   ├── .htaccess                  # Sicurezza HTTPS e blocco accesso a secrets.php
+│   ├── api.php                    # Router proxy universale verso ngrok
+│   ├── secrets.example.php        # File modello pubblico (senza password reali!)
+│   └── assets/
+│       ├── css/
+│       │   └── style.css
+│       ├── js/
+│       │   └── app.js             # Chiamate fetch('/api.php?path=...')
+│       └── img/
+│
+├── vm-infrastructure/             # Tutto ciò che gira sulla VM Debian via Docker Compose
+│   ├── docker-compose.yml         # Orchestra Nginx, n8n, ngrok, Flask (e futuri Node.js)
+│   ├── .env.example               # Template variabili d'ambiente (NGROK_AUTHTOKEN, ecc.)
+│   │
+│   ├── nginx/                     # Reverse proxy interno alla VM (smista n8n, Flask, Node)
+│   │   └── default.conf
+│   │
+│   ├── flask-blog/                # Il tuo blog dinamico in Python (stile corso Angela Yu)
+│   │   ├── Dockerfile
+│   │   ├── requirements.txt
+│   │   ├── main.py
+│   │   └── templates/
+│   │
+│   └── node-services/             # Cartella predisposta per futuri microservizi Node.js
+│       └── .gitkeep
+│
+├── n8n-workflows/                 # Esportazioni JSON dei tuoi flussi AI (senza API key!)
+│   ├── portfolio-assistant.json
+│   ├── ssl-reminder-gmail.json
+│   └── README.md                  # Spiegazione dei nodi e dei prompt usati nei flussi
+│
+└── docs/                          # La guida tecnica che abbiamo appena scritto
+    └── setup-guide.md
