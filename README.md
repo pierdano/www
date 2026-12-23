@@ -2,96 +2,96 @@
 # A Google VM offers backend to my private Website
 # 🚀 AI Portfolio & Hybrid Cloud Infrastructure
 
-Piattaforma web personale e laboratorio di automazione AI progettati per ospitare un portfolio interattivo, un blog dinamico in Python e agenti AI orchestrati tramite **n8n**.
+Personal web platform and AI automation lab designed to host an interactive portfolio, a dynamic Python blog, and AI agents orchestrated via **n8n**.
 
-L'intera architettura è costruita con un approccio **Zero-Cost Hybrid Cloud**, separando il livello pubblico (frontend + reverse proxy sicuro) dal livello di calcolo privato su macchina virtuale Linux senza porte esposte su Internet.
+The entire architecture is built using a **Zero-Cost Hybrid Cloud** approach, decoupling the public layer (frontend + secure reverse proxy) from the private compute layer on a Linux virtual machine with zero inbound ports exposed to the internet.
 
-🌐 **Live Demo:** https://adriano.is-a.si
+🌐 **Live Demo:** adriano.is-a.si
 
 ---
 
-## 🏗️ Architettura del Sistema
+## 🏗️ System Architecture
 
 ```text
 ┌────────────────────┐
-│  Browser Recruiter │
+│ Recruiter Browser  │
 └─────────┬──────────┘
           │ HTTPS (SSL/TLS)
           ▼
 ┌──────────────────────────────────────────────────────────┐
 │  SEUS Hosting (Frontend + Secure PHP API Gateway)        │
-│  • Ospita UI statica (HTML/CSS/JS)                       │
-│  • api.php agisce da router proxy lato server            │
-│  • Inietta Header segreti (X-Auth-Token) da secrets.php  │
+│  • Hosts static UI (HTML/CSS/JS)                         │
+│  • api.php acts as a server-side proxy router            │
+│  • Injects secret headers (X-Auth-Token) from secrets.php│
 └─────────┬────────────────────────────────────────────────┘
-          │ Tunnel Cifrato (ngrok)
+          │ Encrypted Tunnel (ngrok)
           ▼
 ┌──────────────────────────────────────────────────────────┐
 │  Google Cloud VM (Debian Linux • Docker Compose)         │
-│  • Nessuna porta pubblica aperta nel firewall            │
-│  • Ottimizzazione memoria (Swap 2GB + Resource Limits)   │
+│  • Zero public ports open in the firewall                │
+│  • Memory optimization (2GB Swap + Resource Limits)      │
 │                                                          │
-│  ├── [ngrok]   Tunnel inverso verso la rete interna      │
-│  ├── [Nginx]   Reverse proxy interno per i microservizi  │
-│  ├── [n8n]     Orchestrazione workflow e agenti AI       │
-│  └── [Flask]   Blog dinamico Python + SQLAlchemy         │
+│  ├── [ngrok]   Reverse tunnel into the internal network  │
+│  ├── [Nginx]   Internal reverse proxy for microservices  │
+│  ├── [n8n]     Workflow orchestration & AI agents        │
+│  └── [Flask]   Dynamic Python blog + SQLAlchemy          │
 └──────────────────────────────────────────────────────────┘
 ```
 
-### Perché questa architettura?
-* **Sicurezza *Zero-Trust* del Backend:** La VM su Google Cloud non espone alcuna porta pubblica (HTTP/HTTPS chiusi nel firewall). Tutto il traffico entra esclusivamente tramite tunnel cifrato **ngrok**.
-* **Protezione delle API Key:** Il browser del visitatore non comunica mai direttamente con la VM né conosce l'URL del tunnel. Tutte le richieste passano da un gateway PHP (`api.php`) che aggiunge gli header di autenticazione lato server prima di inoltrare i payload.
-* **Efficienza delle Risorse:** L'intero stack containerizzato (`n8n`, `ngrok`, `Nginx`, `Flask`) è ottimizzato per girare 24/7 su un'istanza `e2-micro` (1 GB RAM + 2 GB Swap) tramite limiti di memoria espliciti su Docker Compose.
+### Why This Architecture?
+* **Zero-Trust Backend Security:** The Google Cloud VM exposes zero public ports (HTTP/HTTPS are blocked at the firewall level). All traffic enters exclusively through an encrypted **ngrok** tunnel.
+* **API Key & Endpoint Protection:** The visitor's browser never communicates directly with the VM nor knows the tunnel URL. Every request goes through a server-side PHP gateway (`api.php`) that injects authentication headers before forwarding payloads.
+* **Resource Efficiency:** The entire containerized stack (`n8n`, `ngrok`, `Nginx`, `Flask`) is optimized to run 24/7 on an `e2-micro` instance (1 GB RAM + 2 GB Swap) using explicit Docker Compose memory limits.
 
 ---
 
-## 🛠️ Stack Tecnologico
+## 🛠️ Tech Stack
 
 * **Frontend & API Gateway:** HTML5, CSS3, Vanilla JavaScript (`Fetch API`), PHP 8 (cURL Proxy), Apache (`.htaccess` hardening).
 * **AI & Automation:** n8n (Webhook & Chat Triggers, Header Auth, LLM Integrations).
 * **Backend & Web App:** Python 3, Flask, SQLAlchemy, Gunicorn.
-* **Infrastruttura & DevOps:** Google Cloud Platform (Compute Engine Debian), Docker, Docker Compose, ngrok, Nginx, Let's Encrypt SSL.
+* **Infrastructure & DevOps:** Google Cloud Platform (Compute Engine Debian), Docker, Docker Compose, ngrok, Nginx, Let's Encrypt SSL.
 
 ---
 
-## 📂 Struttura del Repository
+## 📂 Repository Structure
 
 ```text
-├── frontend-seus/           # Codice deployato sull'hosting pubblico (adriano.is-a.si)
-│   ├── index.html           # Interfaccia portfolio e demo interattive AI
-│   ├── api.php              # Router universale verso i webhook n8n
-│   ├── secrets.example.php  # Template configurazione variabili riservate
-│   └── .htaccess            # Redirect HTTPS forzato e protezione file sensibili
+├── frontend-seus/           # Code deployed to public hosting (adriano.is-a.si)
+│   ├── index.html           # Portfolio UI and interactive AI demos
+│   ├── api.php              # Universal router to n8n webhooks
+│   ├── secrets.example.php  # Configuration template for sensitive variables
+│   └── .htaccess            # Forced HTTPS redirect and sensitive file protection
 │
-├── vm-infrastructure/       # Stack containerizzato su Google Cloud VM
-│   ├── docker-compose.yml   # Definizione servizi, reti interne e limiti RAM
-│   ├── nginx/               # Configurazione reverse proxy interno
-│   └── flask-blog/          # Applicazione blog dinamica in Python Flask
+├── vm-infrastructure/       # Containerized stack running on Google Cloud VM
+│   ├── docker-compose.yml   # Service definitions, internal networks & RAM limits
+│   ├── nginx/               # Internal reverse proxy configuration
+│   └── flask-blog/          # Dynamic Python Flask blog application
 │
-├── n8n-workflows/           # Esportazioni JSON dei flussi AI e automazioni
-│   └── ssl-reminder.json    # Automazione Gmail per monitoraggio scadenza SSL (85 gg)
+├── n8n-workflows/           # JSON exports of AI workflows and automations
+│   └── ssl-reminder.json    # Gmail automation for SSL expiration alerts (85 days)
 │
-└── docs/                    # Documentazione tecnica e guide di deployment
-    └── setup-guide.md       # Guida passo-passo all'installazione dell'infrastruttura
+└── docs/                    # Technical documentation and deployment guides
+    └── setup-guide.md       # Step-by-step infrastructure installation guide
 ```
 
 ---
 
-## ⚙️ Setup Rapido (Riproducibilità)
+## ⚙️ Quick Setup (Reproducibility)
 
-1. **Infrastruttura VM:**
-   * Copiare `vm-infrastructure/.env.example` in `.env` e inserire il proprio `NGROK_AUTHTOKEN`.
-   * Avviare i container con `docker-compose up -d`.
+1. **VM Infrastructure:**
+   * Copy `vm-infrastructure/.env.example` to `.env` and add your `NGROK_AUTHTOKEN`.
+   * Start the containers with `docker-compose up -d`.
 2. **Frontend & Gateway:**
-   * Rinominare `frontend-seus/secrets.example.php` in `secrets.php` e inserire l'URL del tunnel ngrok e il token segreto.
-   * Caricare il contenuto di `frontend-seus/` nella root pubblica dell'hosting.
-3. **Workflow n8n:**
-   * Importare i file JSON dalla cartella `n8n-workflows/` nell'editor n8n, configurare le credenziali `Header Auth` (`X-Auth-Token`) e attivare i flussi.
+   * Rename `frontend-seus/secrets.example.php` to `secrets.php` and set your ngrok tunnel URL and secret token.
+   * Upload the contents of `frontend-seus/` to the hosting public root.
+3. **n8n Workflows:**
+   * Import the JSON files from `n8n-workflows/` into the n8n editor, configure your `Header Auth` (`X-Auth-Token`) credentials, and activate the workflows.
 
 ---
 
-## 👨‍💻 Autore
+## 👨‍💻 Author
 
 **Adriano** — *AI Automation & Backend Developer*  
-* 🔗 Portfolio: https://adriano.is-a.si
+* 🔗 Portfolio: [adriano.is-a.si](https://is-a.si)
 * 💼 LinkedIn: 
